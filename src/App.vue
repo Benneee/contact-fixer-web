@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 
+import DownloadPanel from '@/components/DownloadPanel.vue'
 import FileUpload from '@/components/FileUpload.vue'
 import ResultPreview from '@/components/ResultPreview.vue'
 import { bytesToText } from '@/lib/file'
@@ -47,6 +48,11 @@ async function load(file: File) {
     <template v-if="result">
       <p role="status">Checked {{ fileName }}.</p>
       <ResultPreview :result="result" />
+      <DownloadPanel
+        v-if="result.changes.length > 0"
+        :output="result.output"
+        :file-name="fileName"
+      />
     </template>
   </main>
 </template>

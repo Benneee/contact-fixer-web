@@ -27,12 +27,14 @@ describe('App', () => {
     expect(wrapper.get('.changes tbody').text()).toContain('Ada Example')
     expect(wrapper.get('.changes tbody').text()).toContain('+2348031234567')
     expect(wrapper.get('.review tbody').text()).toContain('080312345')
+    expect(wrapper.get('button').text()).toBe('Download contacts_fixed.vcf')
   })
 
   it('says when there is nothing to change', async () => {
     const wrapper = await load('BEGIN:VCARD\r\nTEL:+2348031234567\r\nEND:VCARD\r\n')
 
     await vi.waitFor(() => expect(wrapper.text()).toContain('No numbers need changing.'))
+    expect(wrapper.find('button').exists()).toBe(false)
   })
 
   it('rejects a file that is not a vCard', async () => {

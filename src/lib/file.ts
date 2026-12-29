@@ -26,3 +26,17 @@ export function textToBytes(text: string): Uint8Array<ArrayBuffer> {
 export function decodeUtf8(text: string): string {
   return new TextDecoder().decode(textToBytes(text))
 }
+
+export function fixedFileName(name: string): string {
+  return `${name.replace(/\.vcf$/i, '')}_fixed.vcf`
+}
+
+export function download(text: string, fileName: string): void {
+  const url = URL.createObjectURL(new Blob([textToBytes(text)], { type: 'text/vcard' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  // Some browsers start the download after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
