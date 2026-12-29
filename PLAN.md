@@ -58,6 +58,6 @@ Done when everything under "Done when" in the spec is met.
 
 ## Later: `chore/vercel-deploy`
 
-- [ ] `chore: add Vercel config and security headers`
+- [x] `chore: add Vercel config and security headers`
 
 Done when the live site works.

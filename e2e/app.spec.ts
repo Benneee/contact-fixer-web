@@ -114,3 +114,28 @@ test('keeps the download in reach on a small phone', async ({ page }) => {
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
+
+test('runs under a policy that blocks connections', async ({ page }) => {
+  await page.addInitScript(() => {
+    const blocked: string[] = []
+    Object.assign(window, { blocked })
+    document.addEventListener('securitypolicyviolation', (event) => {
+      blocked.push(event.violatedDirective)
+    })
+  })
+  const blocked = () => page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)
+
+  const response = await page.goto('/')
+  expect(response?.headers()['content-security-policy']).toContain("connect-src 'none'")
+
+  await picker(page).setInputFiles(file)
+  const download = page.waitForEvent('download')
+  await downloadButton(page).click()
+  await expectFixedFile(await download)
+  // Nothing the app needs is blocked...
+  expect(await blocked()).toEqual([])
+
+  // ...but an attempt to send data is.
+  await page.evaluate(() => fetch('/', { method: 'POST', body: 'made up' }).catch(() => {}))
+  await expect.poll(blocked).toContain('connect-src')
+})
