@@ -26,13 +26,34 @@ export interface Result {
 // in quotes may itself contain a colon.
 const PARAMETERS = /(?:;(?:"[^"]*"|[^":;])*)*:/.source
 const TEL = new RegExp(`^((?:[\\w-]+\\.)?TEL${PARAMETERS}(?:tel:)?)(.*)$`, 'i')
+const FULL_NAME = new RegExp(`^((?:[\\w-]+\\.)?FN${PARAMETERS})(.*)$`, 'i')
+const STRUCTURED_NAME = new RegExp(`^((?:[\\w-]+\\.)?N${PARAMETERS})(.*)$`, 'i')
+const CARD_EDGE = /^(?:BEGIN|END):VCARD\s*$/i
 const CONTINUATION = /^[ \t]/
+
+function unescapeText(value: string): string {
+  return value.replace(/\\([\\,;nN])/g, (_, character: string) =>
+    character === 'n' || character === 'N' ? ' ' : character,
+  )
+}
 
 export function process(text: string): Result {
   // Lines are at even positions and their line endings at odd positions.
   const parts = text.split(/(\r\n|\r|\n)/)
   const changes: Change[] = []
   const review: ReviewItem[] = []
+
+  // The name may come after the numbers, so it is filled in when the card ends.
+  let fullName = ''
+  let structuredName = ''
+  let unnamed: { name: string }[] = []
+
+  function finishCard() {
+    for (const item of unnamed) item.name = fullName || structuredName
+    fullName = ''
+    structuredName = ''
+    unnamed = []
+  }
 
   let index = 0
   while (index < parts.length) {
@@ -42,6 +63,25 @@ export function process(text: string): Result {
       pieces.push((parts[index] ?? '').slice(1))
     }
     const line = pieces.join('')
+
+    if (CARD_EDGE.test(line)) {
+      finishCard()
+      continue
+    }
+
+    const name = FULL_NAME.exec(line)
+    if (name) {
+      fullName = unescapeText(decodeUtf8(name[2] ?? '')).trim()
+      continue
+    }
+
+    const structured = STRUCTURED_NAME.exec(line)
+    if (structured) {
+      // Family;Given;... shown as "Given Family".
+      const [family = '', given = ''] = decodeUtf8(structured[2] ?? '').split(/(?<!\\);/)
+      structuredName = unescapeText(`${given} ${family}`).trim()
+      continue
+    }
 
     const phone = TEL.exec(line)
     if (!phone) continue
@@ -54,11 +94,16 @@ export function process(text: string): Result {
 
     if (fixed !== null) {
       parts[start] = prefix + fixed
-      changes.push({ name: '', old: shown, new: fixed })
+      const change = { name: '', old: shown, new: fixed }
+      changes.push(change)
+      unnamed.push(change)
     } else if (folded || needsReview(cleaned)) {
-      review.push({ name: '', value: shown })
+      const item = { name: '', value: shown }
+      review.push(item)
+      unnamed.push(item)
     }
   }
+  finishCard()
 
   return { output: parts.join(''), changes, review }
 }

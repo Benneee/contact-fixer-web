@@ -26,9 +26,9 @@ Done when every number in the spec's test table passes.
 
 ## 3. `feat/vcard-processing`
 
-- [ ] `feat: map file bytes to text and back`
-- [ ] `feat: find and fix TEL lines`
-- [ ] `feat: report changes and review items with names`
+- [x] `feat: map file bytes to text and back`
+- [x] `feat: find and fix TEL lines`
+- [x] `feat: report changes and review items with names`
 
 Done when only the intended bytes change, including with CRLF, photos and folded
 lines.

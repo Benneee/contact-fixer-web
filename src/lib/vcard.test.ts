@@ -79,3 +79,39 @@ describe('process: fixing TEL lines', () => {
     expect(process(input).changes).toHaveLength(1)
   })
 })
+
+describe('process: changes and review items', () => {
+  it('reports the old and new number with the name', () => {
+    const input = card(utf8('FN:Adé Example'), 'TEL:0803 123-4567', 'TEL:080312345')
+
+    const { changes, review } = process(input)
+
+    expect(changes).toEqual([{ name: 'Adé Example', old: '0803 123-4567', new: '+2348031234567' }])
+    expect(review).toEqual([{ name: 'Adé Example', value: '080312345' }])
+  })
+
+  it('finds a name that comes after the number, without crossing cards', () => {
+    const input =
+      card('TEL:08031234567', 'FN:First\\, Example') +
+      card('TEL:08131234567') +
+      card('item1.FN:Third Example', 'TEL:09031234567')
+
+    expect(process(input).changes.map((change) => change.name)).toEqual([
+      'First, Example',
+      '',
+      'Third Example',
+    ])
+  })
+
+  it('uses the structured name when there is no full name', () => {
+    const input = card('N:Example;Ngozi;;;', 'TEL:08031234567')
+
+    expect(process(input).changes[0]?.name).toBe('Ngozi Example')
+  })
+
+  it('unfolds a long name', () => {
+    const input = card('FN:A Very Long', '  Example Name', 'TEL:08031234567')
+
+    expect(process(input).changes[0]?.name).toBe('A Very Long Example Name')
+  })
+})
