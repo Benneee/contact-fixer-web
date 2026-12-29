@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref, shallowRef, useTemplateRef } from 'vue'
 
 import DownloadPanel from '@/components/DownloadPanel.vue'
 import FileUpload from '@/components/FileUpload.vue'
@@ -19,6 +19,15 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // Only the most recently chosen file may update the screen.
 let latest = 0
+
+const upload = useTemplateRef('upload')
+
+function clear() {
+  result.value = null
+  fileName.value = ''
+  // The button is about to disappear, so keep keyboard users in a sensible place.
+  upload.value?.focus()
+}
 
 async function load(file: File) {
   const current = ++latest
@@ -47,7 +56,7 @@ async function load(file: File) {
     <p>Add +234 to Nigerian mobile numbers in your contacts file.</p>
     <p>Your file is processed on this device and is not uploaded.</p>
 
-    <FileUpload @select="load" />
+    <FileUpload ref="upload" @select="load" />
 
     <div v-if="reading" class="loading" role="status">
       <p>Checking {{ fileName }}…</p>
@@ -55,7 +64,10 @@ async function load(file: File) {
     </div>
     <p v-if="error" role="alert">{{ error }}</p>
     <div v-if="result" class="fade-in">
-      <p role="status">Checked {{ fileName }}.</p>
+      <div class="checked">
+        <p role="status">Checked {{ fileName }}.</p>
+        <button type="button" class="secondary" @click="clear">Clear file</button>
+      </div>
       <div :class="{ results: result.changes.length > 0 }">
         <div class="lists">
           <ResultPreview :result="result" />
@@ -124,6 +136,16 @@ input[type='file']::file-selector-button:hover {
   background: #1d4ed833;
 }
 
+button.secondary {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+button.secondary:hover {
+  background: #1d4ed833;
+}
+
 :focus-visible {
   outline: 3px solid CanvasText;
   outline-offset: 3px;
@@ -134,8 +156,17 @@ html {
   scrollbar-gutter: stable;
 }
 
-.loading {
+.loading,
+.checked {
   overflow-wrap: anywhere;
+}
+
+.checked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
 }
 
 progress {

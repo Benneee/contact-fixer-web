@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 
 const emit = defineEmits<{ select: [file: File] }>()
 
 const dragging = ref(false)
+const input = useTemplateRef<HTMLInputElement>('input')
+
+defineExpose({ focus: () => input.value?.focus() })
 
 function choose(files: FileList | null | undefined) {
   const file = files?.[0]
@@ -11,10 +14,10 @@ function choose(files: FileList | null | undefined) {
 }
 
 function onChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  choose(input.files)
+  const picker = event.target as HTMLInputElement
+  choose(picker.files)
   // So that picking the same file again is noticed.
-  input.value = ''
+  picker.value = ''
 }
 
 function onDrop(event: DragEvent) {
@@ -32,7 +35,7 @@ function onDrop(event: DragEvent) {
     @drop.prevent="onDrop"
   >
     <label for="contacts-file">Choose a contacts file (.vcf), or drop it here</label>
-    <input id="contacts-file" type="file" accept=".vcf,text/vcard" @change="onChange" />
+    <input id="contacts-file" ref="input" type="file" accept=".vcf,text/vcard" @change="onChange" />
   </div>
 </template>
 
