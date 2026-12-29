@@ -3,6 +3,8 @@
 Adds `+234` to Nigerian mobile numbers in a vCard (`.vcf`) file, so WhatsApp on a
 non-Nigerian number can show your contacts' names.
 
+**Use it here: <https://contact-fixer-web.vercel.app>**
+
 ## Demo
 
 ![Loading a sample contacts file, reviewing the changes and downloading the fixed file](docs/demo.gif)
