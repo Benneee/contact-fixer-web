@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { clean } from './numbers'
+import { clean, toInternational } from './numbers'
 
 // All numbers are made up.
 describe('clean', () => {
@@ -24,5 +24,34 @@ describe('clean', () => {
 
   it('keeps the plus sign and other characters', () => {
     expect(clean('+234 803#*')).toBe('+234803#*')
+  })
+})
+
+describe('toInternational', () => {
+  it.each(['070', '080', '081', '090', '091'])('converts 11 digits starting %s', (prefix) => {
+    expect(toInternational(`${prefix}31234567`)).toBe(`+234${prefix.slice(1)}31234567`)
+  })
+
+  it.each([
+    ['0803 123-4567', '+2348031234567'],
+    ['+234 0803 123 4567', '+2348031234567'],
+    ['\u202A0803 123 4567\u202C', '+2348031234567'],
+  ])('converts %j', (input, expected) => {
+    expect(toInternational(clean(input))).toBe(expected)
+  })
+
+  it.each([
+    '+234 803 123 4567',
+    '+33 6 12 34 56 78',
+    '06 12 34 56 78',
+    '080312345',
+    '0803123456',
+    '080312345678',
+    '07131234567',
+    '2348031234567',
+    '009447000000000',
+    '',
+  ])('leaves %j unchanged', (input) => {
+    expect(toInternational(clean(input))).toBeNull()
   })
 })
