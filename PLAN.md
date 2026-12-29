@@ -35,8 +35,8 @@ lines.
 
 ## 4. `feat/upload-preview`
 
-- [ ] `feat: add file picker and drop zone`
-- [ ] `feat: preview changes and review list` (all changes apply, no unticking)
+- [x] `feat: add file picker and drop zone`
+- [x] `feat: preview changes and review list` (all changes apply, no unticking)
 
 Done when you can load a file and check the results.
 

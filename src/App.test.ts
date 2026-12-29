@@ -1,12 +1,45 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 import App from './App.vue'
+import FileUpload from './components/FileUpload.vue'
+
+// All names and numbers are made up.
+async function load(content: string) {
+  const wrapper = mount(App)
+  wrapper.getComponent(FileUpload).vm.$emit('select', new File([content], 'contacts.vcf'))
+
+  return wrapper
+}
 
 describe('App', () => {
   it('shows the app name', () => {
-    const wrapper = mount(App)
+    expect(mount(App).get('h1').text()).toBe('Contact Fixer')
+  })
 
-    expect(wrapper.get('h1').text()).toBe('Contact Fixer')
+  it('previews changes and numbers to check by hand', async () => {
+    const wrapper = await load(
+      'BEGIN:VCARD\r\nFN:Ada Example\r\nTEL:0803 123 4567\r\nTEL:080312345\r\nEND:VCARD\r\n',
+    )
+
+    await vi.waitFor(() => expect(wrapper.find('.changes').exists()).toBe(true))
+
+    expect(wrapper.get('.changes tbody').text()).toContain('Ada Example')
+    expect(wrapper.get('.changes tbody').text()).toContain('+2348031234567')
+    expect(wrapper.get('.review tbody').text()).toContain('080312345')
+  })
+
+  it('says when there is nothing to change', async () => {
+    const wrapper = await load('BEGIN:VCARD\r\nTEL:+2348031234567\r\nEND:VCARD\r\n')
+
+    await vi.waitFor(() => expect(wrapper.text()).toContain('No numbers need changing.'))
+  })
+
+  it('rejects a file that is not a vCard', async () => {
+    const wrapper = await load('name,number')
+
+    await vi.waitFor(() =>
+      expect(wrapper.find('[role="alert"]').text()).toContain('does not look like'),
+    )
   })
 })
