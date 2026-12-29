@@ -1,8 +1,8 @@
 # Plan
 
-The spec is in `AGENTS.md`. Each branch starts from `main` and is merged back with
-a merge commit once its tests, type check and build pass. Tests go in the same
-commit as the code they cover.
+The spec is in `AGENTS.md`. Each branch starts from `main` and is squash-merged
+back through a pull request once its tests, type check and build pass. Tests go in
+the same commit as the code they cover. Commits follow the `commit` skill.
 
 ## 0. First setup (`main`)
 
