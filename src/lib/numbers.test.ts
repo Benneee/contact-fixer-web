@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { clean, toInternational } from './numbers'
+import { clean, needsReview, toInternational } from './numbers'
 
 // All numbers are made up.
 describe('clean', () => {
@@ -53,5 +53,35 @@ describe('toInternational', () => {
     '',
   ])('leaves %j unchanged', (input) => {
     expect(toInternational(clean(input))).toBeNull()
+  })
+})
+
+describe('needsReview', () => {
+  it.each([
+    '080312345',
+    '0703123456',
+    '0803123456',
+    '0813123456',
+    '0903123456',
+    '0913123456',
+    '080312345678',
+    '07131234567',
+    '2348031234567',
+    '009447000000000',
+  ])('flags %j', (input) => {
+    expect(needsReview(clean(input))).toBe(true)
+  })
+
+  it.each([
+    '0803 123-4567',
+    '+234 0803 123 4567',
+    '+234 803 123 4567',
+    '+44 7000 000000',
+    '06 12 34 56 78',
+    '8031234567',
+    '112',
+    '',
+  ])('does not flag %j', (input) => {
+    expect(needsReview(clean(input))).toBe(false)
   })
 })
