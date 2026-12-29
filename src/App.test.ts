@@ -27,7 +27,21 @@ describe('App', () => {
     expect(wrapper.get('.changes tbody').text()).toContain('Ada Example')
     expect(wrapper.get('.changes tbody').text()).toContain('+2348031234567')
     expect(wrapper.get('.review tbody').text()).toContain('080312345')
-    expect(wrapper.get('button').text()).toBe('Download contacts_fixed.vcf')
+    expect(wrapper.get('button').text()).toBe('Download')
+    expect(wrapper.get('#download-name').text()).toContain('contacts_fixed.vcf')
+    expect(wrapper.get('aside').text()).toContain('1 to change')
+    expect(wrapper.get('aside a').attributes('href')).toBe('#check-by-hand')
+    expect(wrapper.find('#check-by-hand').exists()).toBe(true)
+  })
+
+  it('shows a loading bar until the results are ready', async () => {
+    const wrapper = await load('BEGIN:VCARD\r\nTEL:08031234567\r\nEND:VCARD\r\n')
+
+    expect(wrapper.find('progress').exists()).toBe(true)
+    expect(wrapper.find('.changes').exists()).toBe(false)
+
+    await vi.waitFor(() => expect(wrapper.find('.changes').exists()).toBe(true))
+    expect(wrapper.find('progress').exists()).toBe(false)
   })
 
   it('says when there is nothing to change', async () => {
