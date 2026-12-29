@@ -1,4 +1,8 @@
 {
   "extends": "@tsconfig/node26/tsconfig.json",
-  "include": ["./**/*"]
+  "include": ["./**/*"],
+  "compilerOptions": {
+    // Code passed to page.evaluate() runs in the browser.
+    "lib": ["esnext", "dom"]
+  }
 }

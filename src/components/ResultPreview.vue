@@ -28,7 +28,7 @@ defineProps<{ result: Result }>()
     </div>
   </section>
 
-  <section v-if="result.review.length > 0">
+  <section v-if="result.review.length > 0" id="check-by-hand">
     <h2>Check by hand ({{ result.review.length }})</h2>
     <p>These numbers will not be changed.</p>
     <div class="scroll">

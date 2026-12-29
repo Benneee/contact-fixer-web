@@ -20,5 +20,5 @@ pnpm install
 pnpm dev                # local server
 pnpm build              # type check and production build
 pnpm test:unit --run    # unit tests
-pnpm test:e2e           # browser tests (first run: pnpm exec playwright install)
+pnpm test:e2e           # browser tests on a build (first run: pnpm exec playwright install)
 ```
