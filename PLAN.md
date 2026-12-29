@@ -10,9 +10,9 @@ the same commit as the code they cover. Commits follow the `commit` skill.
 
 ## 1. `chore/clean-starter`
 
-- [ ] `chore: remove router, pinia and devtools`
-- [ ] `chore: replace sample page and tests` (keep Playwright)
-- [ ] `docs: rewrite README`
+- [x] `chore: remove router, pinia and devtools`
+- [x] `chore: replace sample page and tests` (keep Playwright)
+- [x] `docs: rewrite README`
 
 Done when a blank app with the right title and page language builds.
 
