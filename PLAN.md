@@ -18,9 +18,9 @@ Done when a blank app with the right title and page language builds.
 
 ## 2. `feat/number-rules`
 
-- [ ] `feat: clean phone values`
-- [ ] `feat: convert Nigerian numbers to +234`
-- [ ] `feat: flag numbers for review`
+- [x] `feat: clean phone values`
+- [x] `feat: convert Nigerian numbers to +234`
+- [x] `feat: flag numbers for review`
 
 Done when every number in the spec's test table passes.
 
