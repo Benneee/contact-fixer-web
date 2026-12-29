@@ -42,8 +42,8 @@ Done when you can load a file and check the results.
 
 ## 5. `feat/download`
 
-- [ ] `feat: download fixed file`
-- [ ] `feat: add backup and test-import reminder`
+- [x] `feat: download fixed file`
+- [x] `feat: add backup and test-import reminder`
 
 Done when the `_fixed.vcf` file downloads correctly. Then try a real export and
 import a few contacts first. Keep that file outside the project folder.
