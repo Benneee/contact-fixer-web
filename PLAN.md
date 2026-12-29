@@ -50,9 +50,9 @@ import a few contacts first. Keep that file outside the project folder.
 
 ## 6. `feat/polish`
 
-- [ ] `style: fit phone screens`
-- [ ] `fix: keyboard and focus handling`
-- [ ] `test: cover full flow, offline use and no network requests`
+- [x] `style: fit phone screens`
+- [x] `fix: keyboard and focus handling`
+- [x] `test: cover full flow, offline use and no network requests`
 
 Done when everything under "Done when" in the spec is met.
 
